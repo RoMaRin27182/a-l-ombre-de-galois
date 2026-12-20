@@ -1,0 +1,52 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Jardin des structures · À l’ombre de Galois</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1330px;padding:3vw;color:#193f39;background:#faf7ed;font:18px/1.5 Georgia,serif}header{border-bottom:1px solid #bcbba4;padding-bottom:16px;display:flex;align-items:center;gap:14px}small,b,button,select,label{font:600 13px/1.4 system-ui}small,b{letter-spacing:.14em;text-transform:uppercase;color:#855026}h1,h2{font-weight:400;letter-spacing:-.04em;margin:0}h1{font-size:clamp(34px,5vw,70px)}h2{font-size:36px;line-height:1.15;margin:12px 0}main{display:grid;grid-template-columns:1.65fr 1fr;gap:3vw}aside{padding:26px;background:#eeefdf;border-radius:22px;align-self:start;position:sticky;top:10px}button,select{cursor:pointer;border:1px solid #809b88;border-radius:22px;background:#fffdf6;color:inherit;padding:9px 13px}button:hover,button.on{background:#194e43;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#map{position:relative;width:100%;aspect-ratio:680/665;container-type:inline-size}#map svg{width:100%;height:100%}#map button{line-height:1.2;position:absolute;transform:translate(-50%,-50%);font-size:2cqw;width:30%;padding:1.2cqw 0}button.hit{box-shadow:0 0 0 4px #dbad58}summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #bac4ac;padding:12px 0}i{display:block;color:#853e20;margin:16px 0}footer{font-size:15px;border-top:1px solid #bcbba4;padding:14px 0}#tools{font-size:16px}label{display:inline-block;margin:5px}input{accent-color:#164b41}p{margin:12px 0} @media(max-width:800px){main{display:block}aside{position:static;margin-bottom:16px}#map button{font-size:2.4cqw;min-height:5cqw;padding:1cqw 0}body{font-size:16px}}
+</style>
+<header><svg width="42" height="44" viewBox="0 0 42 44" fill="#346858"><path d="M21 44Q23 16 6 9Q5 25 19 26L20 44M20 36Q40 32 39 14Q21 18 20 36M21 20Q9 7 23 0Q32 10 21 20"/></svg><small>À l’ombre de Galois</small></header>
+<h1>Le Jardin des structures</h1>
+<main><section><nav id="modes"></nav><div id="tools"></div><div id="map"></div></section><aside id="card" aria-live="polite"></aside></main>
+<footer>Les traits simples ajoutent des propriétés. Le trait double introduit la multiplication. Les flèches se lisent de haut en bas. Ici, les anneaux ont une unité et les corps sont commutatifs.</footer>
+<script>
+const $=id=>document.getElementById(id)
+const data=[
+['Ensemble',340,26,[],'Une collection d’objets que l’on choisit de regarder ensemble.','Les entiers ℤ, avant de choisir une opération.','Que peux-tu dire de deux entiers avant même de les additionner ?','On peut déjà demander s’ils sont égaux ou s’ils appartiennent à un même sous-ensemble.'],
+['Magma',340,102,[0],'Chaque paire ordonnée d’éléments donne un résultat unique dans le même ensemble. C’est la fermeture.','Sur ℤ, la soustraction reste dans ℤ.','Et sur les entiers naturels ?','2 − 5 = −3 sort de ℕ. La même règle change de statut quand on change de terrain.'],
+['Demi-groupe',340,178,[1],'On peut déplacer les parenthèses sans changer le résultat. Pour tous a, b, c, (a ⋆ b) ⋆ c = a ⋆ (b ⋆ c).','Les entiers strictement positifs avec l’addition.','La soustraction a-t-elle ce pouvoir ?','(8 − 3) − 2 vaut 3, tandis que 8 − (3 − 2) vaut 7.'],
+['Monoïde',340,254,[2],'Il existe un élément e qui laisse tout intact, des deux côtés. On a e ⋆ a = a ⋆ e = a.','Les mots que l’on met bout à bout, avec le mot vide.','Pourrait-il y avoir deux neutres e et f ?','Le produit e ⋆ f vaut f puisque e est neutre, et e puisque f est neutre. Ils coïncident.'],
+['Groupe',160,334,[3],'Chaque élément a possède un inverse b tel que a ⋆ b = b ⋆ a = e. On peut défaire chaque geste.','Les huit symétries du carré, avec la composition.','Pouvoir défaire deux gestes permet-il de les intervertir ?','Imagine un point au coin supérieur droit. Tourne le carré d’un quart de tour horaire puis réfléchis-le selon la verticale fixe. Le point finit en bas à gauche. Dans l’ordre inverse il revient en haut à droite.'],
+['Monoïde commutatif',520,334,[3],'Les deux éléments peuvent échanger leurs places. Pour tous a et b, a ⋆ b = b ⋆ a.','ℕ avec 0 et l’addition.','Quel nombre faudrait-il ajouter à 3 pour retrouver 0 ?','Il manque −3. En accueillant tous les opposés on arrive à ℤ.'],
+['Groupe abélien',340,414,[4,5],'Les gestes sont réversibles et leur ordre est indifférent. On écrit souvent + pour cette opération.','ℤ avec l’addition. Le neutre est 0, l’opposé de 7 est −7.','Que devient ℤ si on remplace + par × ?','Le neutre devient 1. Il manque entre autres un inverse à 2. On retrouve un monoïde commutatif.'],
+['Anneau',340,494,[6],'On garde le groupe abélien pour l’addition. On ajoute une multiplication associative avec unité, distributive à gauche et à droite sur les sommes.','Les matrices carrées réelles de taille 2, avec somme et produit.','Pourquoi zéro absorbe-t-il tout facteur ?','a × 0 = a × (0 + 0) = a × 0 + a × 0. On peut soustraire a × 0 des deux côtés.'],
+['Anneau commutatif',340,572,[7],'La multiplication aussi est commutative.','Les restes modulo 6. On additionne ou multiplie puis on garde le reste de la division par 6.','Deux éléments non nuls peuvent-ils avoir un produit nul ?','Oui ! 2 × 3 donne 6, donc 0 modulo 6. On appelle 2 et 3 des diviseurs de zéro.'],
+['Domaine intègre',340,650,[8],'On impose 1 ≠ 0. Un produit nul exige au moins un facteur nul.','ℤ avec l’addition et la multiplication.','Si ab = ac et a ≠ 0, peut-on simplifier sans diviser ?','Oui. Comme a(b − c) = 0, on obtient b − c = 0. Même dans ℤ où 1/2 manque !'],
+['Corps',340,728,[9],'Chaque élément non nul possède un inverse multiplicatif. On peut donc diviser par tout élément non nul.','ℚ, ℝ et ℂ avec leurs opérations habituelles.','Toutes les équations ont-elles alors une solution ?','Dans ℚ, x² = 2 reste sans solution. Dans ℝ, x² = −1 résiste encore. Voilà une raison d’explorer les extensions de corps.']]
+
+const props=['Fermeture','Associativité','Neutre','Inverses','Commutativité']
+let sel=4,mode=0,hits=[],flags=[true,true,true,true,false]
+const examples=[['ℤ avec −',1],['Entiers positifs (> 0) avec +',2],['Mots avec concaténation',3],['Symétries du carré',4],['ℕ avec + (0 inclus)',5],['ℤ avec ×',5],['ℤ avec +',6],['Matrices 2 × 2 réelles avec + et ×',7],['Restes modulo 6 avec + et ×',8],['ℤ avec + et ×',9],['ℚ, ℝ ou ℂ avec + et ×',10]]
+function parents(n){return [n,...data[n][3].flatMap(parents)]}
+function draw(n){
+sel=n
+let svg='',buttons=''
+data.forEach(([name,x,y,ps],j)=>{
+ps.forEach(p=>{let [,a,b]=data[p],c=(y+b)/2
+for(let d of j===7?[-3,3]:[0])svg+='<path d="M'+(a+d)+' '+b+' V'+c+' H'+(x+d)+' V'+(y-24)+'" stroke="'+(parents(n).includes(j)?'#a8652c':'#779586')+'" fill="none" stroke-width="2" marker-end="url(#arr)"/>'})
+buttons+='<button onclick="draw('+j+')" aria-pressed="'+(n===j)+'" class="'+(n===j?'on ':'')+(hits.includes(j)?'hit':'')+'" style="left:'+x/6.8+'%;top:'+y/7.6+'%">'+name+'</button>'
+})
+$('map').style.aspectRatio='680/760'
+$('map').innerHTML='<svg viewBox="0 0 680 760"><defs><marker id="arr" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5" fill="#688477"/></marker></defs>'+svg+'<g fill="#855026" font-family="Georgia" font-style="italic" font-size="17"><text x="355" y="69">Opération interne</text><text x="355" y="145">Associativité</text><text x="355" y="221">Neutre</text><text x="35" y="284">Inverses</text><text x="485" y="284">Commutativité</text><text x="355" y="460">Multiplication</text><text x="355" y="538">Produit commutatif</text><text x="355" y="617">Intégrité</text><text x="355" y="697">Division hors zéro</text></g></svg>'+buttons
+let [name,,,,desc,ex,q,ans]=data[n]
+$('card').innerHTML='<small>Planche '+String(n+1).padStart(2,'0')+' / 11</small><h2>'+name+'</h2><p>'+desc+'</p><b>Un exemple</b><p>'+ex+'</p><b>À ruminer</b><i>'+q+'</i><details><summary>Explorer la question</summary>'+ans+'</details><button onclick="draw('+(n+1)%11+')">'+(n===10?'Revenir à l’ensemble':'Voir aussi · '+data[(n+1)%11][0])+' →</button>'
+}
+function test(){let [f,a,e,i,c]=flags;let k=!f?0:!a?1:!e?2:i?c?6:4:c?5:3;hits=parents(k);draw(k);$('result').textContent='Structure garantie dans cette carte · '+data[k][0]}
+function setMode(m){
+mode=m;hits=[]
+$('modes').innerHTML=['Contempler','Par les exemples','Expérimenter'].map((v,j)=>'<button class="'+(m===j?'on':'')+'" onclick="setMode('+j+')">'+v+'</button>').join('')
+$('tools').innerHTML=m===0?'Choisissez une structure pour ouvrir sa fiche.':m===1?'<select aria-label="Exemple" onchange="pick(this.value)">'+examples.map(([s],j)=>'<option value="'+j+'">'+s+'</option>').join('')+'</select> L’or indique les structures vérifiées.':'Une opération · Cochez les propriétés exigées.<br>'+props.map((s,j)=>'<label><input type="checkbox" '+(flags[j]?'checked ':'')+'onchange="changeFlag('+j+',this.checked)">'+s+'</label>').join('')+'<div id="result"></div>'
+if(m===1)pick(0);else if(m===2)test();else draw(sel)}
+function pick(j){let k=examples[j][1];hits=parents(k);draw(k)}
+function changeFlag(j,v){flags[j]=v;if(j===0&&!v)flags.fill(false);if(j===2&&!v)flags[3]=false;if(j===3&&v)flags[2]=true;if(v)flags[0]=true;setMode(2)}
+setMode(0)
+</script></html>
+
