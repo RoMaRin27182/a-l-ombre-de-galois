@@ -3,9 +3,15 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1330px;padding:3vw;color:#193f39;background:#faf7ed;font:18px/1.5 Georgia,serif}header{border-bottom:1px solid #bcbba4;padding-bottom:16px;display:flex;align-items:center;gap:14px}small,b,button,select,label{font:600 13px/1.4 system-ui}small,b{letter-spacing:.14em;text-transform:uppercase;color:#855026}h1,h2{font-weight:400;letter-spacing:-.04em;margin:0}h1{font-size:clamp(34px,5vw,70px)}h2{font-size:36px;line-height:1.15;margin:12px 0}main{display:grid;grid-template-columns:1.65fr 1fr;gap:3vw}aside{padding:26px;background:#eeefdf;border-radius:22px;align-self:start;position:sticky;top:10px}button,select{cursor:pointer;border:1px solid #809b88;border-radius:22px;background:#fffdf6;color:inherit;padding:9px 13px}button:hover,button.on{background:#194e43;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#map{position:relative;width:100%;aspect-ratio:680/665;container-type:inline-size}#map svg{width:100%;height:100%}#map button{line-height:1.2;position:absolute;transform:translate(-50%,-50%);font-size:2cqw;width:30%;padding:1.2cqw 0}button.hit{box-shadow:0 0 0 4px #dbad58}summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #bac4ac;padding:12px 0}i{display:block;color:#853e20;margin:16px 0}footer{font-size:15px;border-top:1px solid #bcbba4;padding:14px 0}#tools{font-size:16px}label{display:inline-block;margin:5px}input{accent-color:#164b41}p{margin:12px 0} @media(max-width:800px){main{display:block}aside{position:static;margin-bottom:16px}#map button{font-size:2.4cqw;min-height:5cqw;padding:1cqw 0}body{font-size:16px}}
 .definition{background:#fffdf6;border-left:3px solid #b48448;padding:12px 16px;margin:16px 0;font-size:17px}.definition b{display:block;margin-bottom:6px}aside{max-height:calc(100vh - 24px);overflow:auto}aside details p{font-size:17px}@media(max-width:800px){aside{max-height:none}}</style>
-<header><svg width="42" height="44" viewBox="0 0 42 44" fill="#346858"><path d="M21 44Q23 16 6 9Q5 25 19 26L20 44M20 36Q40 32 39 14Q21 18 20 36M21 20Q9 7 23 0Q32 10 21 20"/></svg><small>À l’ombre de Galois</small></header>
+<style>
+[hidden]{display:none!important}header{flex-wrap:wrap}#paths{margin:0 0 0 auto}a{color:inherit}#paths a,.steps a{font:600 14px system-ui;text-decoration:none;padding:10px 14px;border-radius:24px}a[aria-current],.steps a:hover,#paths a:hover{background:#194e43;color:white}
+#extra{padding:12px 0 28px}.spread{display:grid;grid-template-columns: minmax(220px,1fr) minmax(0,2.6fr);gap:24px;align-items:start}.steps{display:grid;gap:5px}.steps a{border-radius:6px}.paper,dialog{background:#fffdf5;border:1px solid #ccc6ac;color:inherit;border-radius:12px;padding:clamp(15px,3vw,38px);box-shadow:0 6px 18px #523a1810}dialog{width:min(680px,94vw);max-height:90dvh}dialog::backdrop{background:#173e38aa}.stamp{float:right;width:22%;max-width:130px;margin:0 0 8px 10px}.symbol{font-size:clamp(24px,4vw,44px);color:#873d24}.fact{clear:both;border-top:1px solid #dbd6be;padding:12px 0}.note{padding:17px;background:#eef0df;border-radius:10px;margin:16px 0}.formula{text-align:center;font-size:clamp(22px,3vw,36px);padding:18px 0}.formula button{font:inherit;padding:0 12px}.lab{background:#f5efde;padding:16px;border-radius:12px;margin:16px 0}.lab nav{justify-content:center}.lab button{font-size:16px}article{min-width:0}#bottom{justify-content:space-between;align-items:center}#bottom a{font:600 15px system-ui}.balance{display:block;margin:auto;width:min(280px,100%)}select{max-width:100%}button:focus-visible,a:focus-visible{outline:3px solid #b56324;outline-offset:3px}
+@media(max-width:760px){.spread{display:block}.steps{display:flex;flex-wrap:wrap;margin-bottom:16px}.steps a,#paths a{padding:7px;font-size:13px}#paths{margin:auto}h2{font-size:28px}.lab{padding:10px}}
+</style>
+<header><svg width="42" height="44" viewBox="0 0 42 44" fill="#346858"><path d="M21 44Q23 16 6 9Q5 25 19 26L20 44M20 36Q40 32 39 14Q21 18 20 36M21 20Q9 7 23 0Q32 10 21 20"/></svg><small>À l’ombre de Galois</small><nav id="paths" aria-label="Sections"></nav></header>
 <h1>Le Jardin des structures</h1>
 <main><section><nav id="modes"></nav><div id="tools"></div><div id="map"></div></section><aside id="card" aria-live="polite"></aside></main>
+<section id="extra" hidden></section><dialog id="drawer" aria-label="Fiche de l’Herbier"><form method="dialog"><button style="float:right">Fermer ×</button></form><div id="sheet" style="clear:both"></div></dialog>
 <footer>Les traits simples ajoutent des propriétés. Le trait double introduit la multiplication. Les flèches se lisent de haut en bas. Ici, les anneaux ont une unité et les corps sont commutatifs.</footer>
 <script>
 const $=id=>document.getElementById(id)
@@ -56,6 +62,8 @@ $('map').style.aspectRatio='680/760'
 $('map').innerHTML='<svg viewBox="0 0 680 760"><defs><marker id="arr" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5" fill="#688477"/></marker></defs>'+svg+'<g fill="#855026" font-family="Georgia" font-style="italic" font-size="17"><text x="355" y="69">Opération interne</text><text x="355" y="145">Associativité</text><text x="355" y="221">Neutre</text><text x="35" y="284">Inverses</text><text x="485" y="284">Commutativité</text><text x="355" y="460">Multiplication</text><text x="355" y="538">Produit commutatif</text><text x="355" y="617">Intégrité</text><text x="355" y="697">Division hors zéro</text></g></svg>'+buttons
 let [name,,,,desc,ex,q,ans]=data[n]
 $('card').innerHTML='<small>Planche '+String(n+1).padStart(2,'0')+' / 11</small><h2>'+name+'</h2><p>'+desc+'</p><div class="definition"><b>'+(n?'Définition':'Notion première')+'</b>'+definitions[n]+'</div><b>Un exemple</b><p>'+ex+'</p><b>À ruminer</b><i>'+q+'</i><details><summary>Explorer la question</summary>'+ans+'</details>'+complements(n)+'<button onclick="draw('+(n+1)%11+')">'+(n===10?'Revenir à l’ensemble':'Voir aussi · '+data[(n+1)%11][0])+' →</button>'
+const slot=herb.findIndex(h=>h[0]===n)
+if(slot>=0)$('card').insertAdjacentHTML('beforeend',' '+peekBtn(slot))
 $('card').scrollTop=0
 }
 function test(){let [f,a,e,i,c]=flags;let k=!f?0:!a?1:!e?2:i?c?6:4:c?5:3;hits=parents(k);draw(k);$('result').textContent='Structure garantie dans cette carte · '+data[k][0]}
@@ -66,5 +74,86 @@ $('tools').innerHTML=m===0?'Choisissez une structure pour ouvrir sa fiche.':m===
 if(m===1)pick(0);else if(m===2)test();else draw(sel)}
 function pick(j){let k=examples[j][1];hits=parents(k);draw(k)}
 function changeFlag(j,v){flags[j]=v;if(j===0&&!v)flags.fill(false);if(j===2&&!v)flags[3]=false;if(j===3&&v)flags[2]=true;if(v)flags[0]=true;setMode(2)}
+const herb=[
+[4,'Les symétries du carré','D₄','Les huit mouvements rigides du plan qui ramènent le carré sur lui-même. Parmi eux, l’identité e, le quart de tour horaire r, le demi-tour r² et la réflexion verticale s.','Composer deux transformations. Le neutre est e et r⁻¹ = r³.','Chaque geste se défait. Mais r puis s et s puis r conduisent le sommet supérieur droit à deux endroits différents.','<rect x="22" y="22" width="76" height="76"/><path d="M60 8V112" stroke-dasharray="4 4"/><circle cx="98" cy="22" r="6" fill="#a3542d"/>'],
+[6,'Les entiers relatifs','(ℤ, +)','… −7, −1, 0, 3, 42 …','Additionner. Le neutre est 0 et l’inverse additif de 3 est −3.','Sur la droite, avancer de 3 et reculer de 7 donne −4, dans un ordre comme dans l’autre.','<path d="M5 65H115M12 58V72M36 58V72M60 58V72M84 58V72M108 58V72M60 45H108L99 36M108 84H12L21 93"/>'],
+[7,'Les matrices réelles deux par deux','M₂(ℝ)','La matrice nulle, la matrice identité I, les matrices A = [1 0 ; 0 0] et B = [0 1 ; 0 0]. Chaque point-virgule sépare les lignes.','Addition et multiplication matricielles. I est le neutre du produit.','AB = B tandis que BA = 0. La distributivité se conserve même lorsque l’ordre des facteurs compte.','<path d="M35 16H20V104H35M85 16H100V104H85"/><circle cx="44" cy="42" r="8"/><circle cx="76" cy="78" r="8"/>'],
+[8,'Les classes modulo six','ℤ/6ℤ','Six classes représentées par 0, 1, 2, 3, 4 et 5. Les entiers 2 et 8 représentent la même classe.','Additionner ou multiplier, puis prendre le reste modulo 6.','On peut permuter les facteurs. Pourtant 2 × 3 = 0 ici, bien que ni 2 ni 3 ne représente zéro.','<path d="M60 12L102 36V84L60 108L18 84V36Z"/><circle cx="60" cy="12" r="7" fill="#a3542d"/>'],
+[9,'Les entiers relatifs','(ℤ, +, ×)','… −7, −1, 0, 3, 42 … Les mêmes objets que sur la fiche du groupe abélien.','Additionner et multiplier. Les neutres sont 0 et 1.','Un produit nul force un facteur à être nul. On peut simplifier 2a = 2b, même si ½ ne vit pas dans ℤ.','<path d="M12 24H108M12 60H108M12 96H108M24 12V108M60 12V108M96 12V108"/>'],
+[10,'Les nombres rationnels','(ℚ, +, ×)','Chaque élément s’écrit p/q avec p, q entiers et q ≠ 0. Par exemple −⅔, 0, ½ et 7.','Additionner et multiplier. Chaque élément non nul possède un inverse multiplicatif.','Retourner la fraction 3/5 donne 5/3. On peut diviser par tout rationnel non nul. Peut-on pour autant extraire toutes les racines carrées ?','<circle cx="60" cy="60" r="46"/><path d="M60 14V106M14 60H106M28 28L92 92M28 92L92 28"/>']
+]
+function specimen(j){
+const [k,name,sym,objects,law,memory,icon]=herb[j]
+return `<svg aria-hidden="true" class="stamp" viewBox="0 0 120 120" fill="none" stroke="#427263" stroke-width="3">${icon}</svg><small>Herbier · 0${j+1} / 06</small><h2>${data[k][0]}</h2><div class="symbol">${sym}</div><p>${name}</p><div class="fact"><b>Quelques représentants</b><p>${objects}</p><b>Opérations</b><p>${law}</p></div><div class="note"><b>À retenir</b><p>${memory}</p></div><details><summary>Retrouver la définition</summary>${definitions[k]}</details>`
+}
+function peek(j){$('sheet').innerHTML=specimen(j);$('drawer').showModal();$('drawer').scrollTop=0}
+const peekBtn=j=>`<button onclick="peek(${j})">Herbier · ${data[herb[j][0]][0]}</button>`
+const stops=['Les usages de =','La virgule','L’inconnue','Pour tout x ?','Vers Galois']
+const gallery=[
+['4 + 4 =','Sur la calculatrice','La touche déclenche le calcul et l’écran affiche 8. En notation polonaise inverse, on peut saisir 4, ENTER, 4, puis +. L’opérateur déclenche alors le calcul.'],
+['4 + 4 = 5 + 3','Affirmer','Deux façons de nommer 8. Lis cette égalité de droite à gauche. A-t-elle perdu quelque chose ?'],
+['x + 3 = 5','Interroger','Si x est inconnu, on cherche les valeurs qui rendent l’égalité vraie. Si x est déjà fixé, on peut simplement la vérifier.'],
+['x + x = 2x','Généraliser','Pour tout réel x, la distributivité donne (1 + 1)x = 2x. Dans un groupe abélien, on définit aussi 2x comme x + x.'],
+['x · x = x²','Nommer','On convient d’écrire x² pour le produit de x par lui-même.'],
+['(x + y)² = x² + 2xy + y²','Énoncer une identité','Vrai pour tous les réels x et y. Avec des matrices, le milieu du développement est xy + yx. Le remplacer par 2xy suppose que x et y commutent.'],
+['x = x + 1','Donner une instruction','En Python, si x valait 4, on calcule 5 puis on affecte cette valeur à x. En algèbre sur ℝ, la même inscription demanderait x = x + 1, sans solution.'],
+['4 + 4 = 8 + 2 = 10','Dire « ensuite »','On devine le trajet du calcul. Mais que dit réellement chacun des deux signes ? Essaie la deuxième halte.']]
+let face=0,linkSide=-1,fixed=false,tile=0,guess=0,field=0,x=0,domain=2,flip=false
+const choices=(labels,active,key)=>'<nav>'+labels.map((l,j)=>`<button aria-pressed="${active===j}" class="${active===j?'on':''}" onclick="${key}(${j})">${l}</button>`).join('')+'</nav>'
+function choose(j){face=j;refresh()}
+function compare(j){linkSide=j;refresh()}
+function uncover(){tile=(tile+1)%3;refresh()}
+function tryX(n){guess=n;refresh()}
+function changeField(j){field=j;x=0;refresh()}
+function inputX(j){x=(field?[0,1]:[-1,0,0.5,1,2])[j];refresh()}
+function universe(j){domain=j;flip=false;refresh()}
+const worlds=['ℕ','ℤ','ℚ','ℚ(√2)','ℝ','ℂ']
+function experiment(j){
+if(j===0)return choices(gallery.map(a=>a[0]),face,'choose')+`<div class="formula">${gallery[face][0]}</div><b>${gallery[face][1]}</b><p>${gallery[face][2]}</p>`
+if(j===1){
+const a=linkSide===0?8:10
+return `<div class="formula">${fixed?'(4 + 4) + 2':'4 + 4'} <button aria-label="Comparer à gauche" onclick="compare(0)">=</button> 8 + 2 <button aria-label="Comparer à droite" onclick="compare(1)">=</button> 10</div>`+
+(linkSide<0?'Choisis un signe égal pour comparer ses deux voisins.':`<svg class="balance" viewBox="0 0 260 119" aria-hidden="true"><path d="M130 44L105 110H155Z" fill="#537c70"/><g transform="rotate(${!fixed&&a===8?9:0} 130 44)"><path d="M35 44H225" stroke="#834722" stroke-width="5"/><g text-anchor="middle" font-size="24" fill="#193f39"><text x="42" y="34">${fixed?10:a}</text><text x="218" y="34">10</text></g></g></svg><p>${!fixed&&a===8?'8 ≠ 10. Le premier signe fait office de virgule.':'10 = 10. Ici la balance reste horizontale.'}</p>`)+
+`<button onclick="fixed=!fixed;linkSide=0;refresh()">${fixed?'Revoir la phrase initiale':'Réparer la chaîne'}</button>${fixed?'<p>Autre possibilité, deux phrases séparées. D’abord 4 + 4 = 8. Ensuite 8 + 2 = 10.</p>':''}`
+}
+if(j===2)return `<div class="formula"><button onclick="uncover()">${['2','?','x'][tile]}</button> + 3 = 5</div><nav><button onclick="uncover()">${['Cacher le nombre','Nommer l’inconnue','Revoir le nombre'][tile]}</button></nav>`+(tile===2?choices(['−1','0','1','2','3','4'],guess,'tryX')+`<p>Pour x = ${guess-1}, le membre de gauche vaut ${guess+2}. ${guess===3?'Les deux membres valent 5 !':'Le membre de droite vaut toujours 5.'}</p>`:'')
+if(j===3){
+let vals=field?[0,1]:[-1,0,0.5,1,2]
+return choices(['ℝ · réels','𝔽₂ · modulo 2'],field,'changeField')+'<div class="formula">x² = x</div>Choisis une valeur de x.'+choices(vals.map(v=>String(v).replace('.',',')),vals.indexOf(x),'inputX')+`<div class="formula">${('('+x+')² = '+x*x+(x*x===x?' = ':' ≠ ')+x).replaceAll('.',',')}</div><p>${field?'Dans 𝔽₂, la liste est complète. Les opérations se font modulo 2.':'Dans ℝ, ces cinq valeurs ne sont que des exemples.'}</p>`
+}
+return choices(worlds,domain,'universe')+`<div class="formula">x² = 2</div><p>Dans ${worlds[domain]}, ${domain<3?'aucune solution.': 'deux solutions.'}</p>${domain<3?'<p>'+['Un entier naturel vaut 0, 1 ou au moins 2. Son carré vaut donc 0, 1 ou au moins 4.','Le carré d’un entier relatif est aussi celui de sa valeur absolue. Aucun carré entier ne vaut 2.','Si une fraction irréductible p/q convenait, p² = 2q² imposerait p pair. En posant p = 2k, on obtient q² = 2k², donc q pair aussi. Contradiction.'][domain]+'</p>':'<div class="formula">−√2 &nbsp; · &nbsp; +√2</div><p>La factorisation (x − √2)(x + √2) = 0 donne toutes les solutions.</p>'}${domain===3?`<p>Les éléments de ℚ(√2) s’écrivent a + b√2 avec a, b rationnels. La conjugaison change le signe du terme en √2.</p><button onclick="flip=!flip;refresh()">Appliquer la conjugaison</button><div class="formula">${flip?'−':'+'}√2 &nbsp; · &nbsp; 3 ${flip?'−':'+'} 2√2 &nbsp; · &nbsp; 7</div><p>Observe les trois nombres. Que se passe-t-il après deux applications ?</p>`:''}`
+}
+const walks=[
+['Que fait la personne qui écrit ce signe ?','Choisis une inscription. Essaie de la lire à voix haute avant de regarder le commentaire.','En mathématiques, = affirme que deux expressions désignent le même objet. L’usage de cette affirmation varie. Une touche ou une instruction de programme obéit à ses propres conventions.',3],
+['La virgule d’Éleine','Un élève ajoute quatre à quatre, puis deux au résultat. Son calcul est juste. Son écriture dit-elle ce qu’il voulait dire ?','Une chaîne A = B = C affirme à la fois A = B et B = C. Comment comprend-on si bien ce que voulait dire l’élève, même quand l’égalité est fausse ?',1],
+['Quand une égalité devient une question','Retourne la première tuile deux fois. Puis essaie quelques valeurs entières.','Une équation pose une égalité comme condition sur une ou plusieurs inconnues. Pour f, g : E → F, résoudre f(x) = g(x), c’est déterminer S = {x ∈ E | f(x) = g(x)}. Ici, dans ℤ, ajouter −3 aux deux membres donne l’unique solution x = 2.',1],
+['Une équation, deux univers','Pour quelles valeurs l’égalité est-elle vraie ? Est-elle vraie pour toutes les valeurs de notre univers ?','Dans ℝ, x(x − 1) = 0 impose x = 0 ou x = 1. Dans 𝔽₂, ces deux solutions épuisent le corps. On a donc aussi une identité de fonctions sur 𝔽₂. Pourtant X² et X sont deux polynômes distincts de 𝔽₂[X].',5],
+['À l’ombre de Galois','Garde l’équation et change d’univers. Fais une halte dans ℚ(√2) pour transformer les nombres eux-mêmes.','Dans ℝ, tout sous-corps contenant √2 contient aussi tous les a + b√2 avec a et b rationnels. Ces nombres forment eux-mêmes un corps. C’est le plus petit sous-corps réel où notre équation se résout. La conjugaison y échange les racines, respecte les deux opérations et fixe tous les rationnels.',5]]
+let stage=0
+function refresh(){
+const el=document.activeElement
+const idx=[...$('lab').querySelectorAll('button')].indexOf(el)
+$('lab').innerHTML=experiment(stage)
+if(stage===2&&idx===1&&tile===2)$('lab').querySelectorAll('button')[2]?.focus({preventScroll:true});else if(idx>=0)$('lab').querySelectorAll('button')[idx]?.focus({preventScroll:true})
+}
+function route(){
+let [,type,num]=location.hash.match(/^#(herbier|promenade|jardin)(?:-(\d+))?$/)||[]
+const walk=type==='promenade', garden=!walk&&type!=='herbier',list=walk?stops:herb.map(h=>data[h[0]][0])
+stage=Math.max(0,Math.min(list.length-1,Number(num||1)-1))
+document.querySelector('main').hidden=document.querySelector('footer').hidden=!garden
+$('extra').hidden=garden
+document.querySelector('h1').textContent=garden?'Le Jardin des structures':walk?'Les mille visages du signe égal':'L’Herbier'
+document.title=document.querySelector('h1').textContent+' · À l’ombre de Galois'
+$('paths').innerHTML=['Jardin','Herbier','Promenade'].map((p,i)=>`<a href="#${p.toLowerCase()}" ${i===(garden?0:walk?2:1)?'aria-current="page"':''}>${p}</a>`).join('')
+if(garden){if(num&&data[num-1]){setMode(0);draw(num-1)}}
+else{
+let [title,intro,note,ref]=walks[stage]||[]
+$('extra').innerHTML=`<div class="spread"><div><small>${walk?'Cinq haltes':'Index des fiches'}</small><nav class="steps">${list.map((v,i)=>`<a href="#${type}-${i+1}" ${i===stage?'aria-current="step"':''}>0${i+1}　${v}</a>`).join('')}</nav></div><article class="paper">${walk?`<small>Promenade · 0${stage+1} / 05</small><h2>${title}</h2><p>${intro}</p><div class="lab" id="lab" aria-live="polite"></div><details><summary>${['À ruminer','Pourquoi cette chaîne ?','Qu’est-ce qu’une équation ?','Une identité ?','Pourquoi ce corps ?'][stage]}</summary><p>${note}</p></details>${peekBtn(ref)}`:specimen(stage)+`<a href="#jardin-${herb[stage][0]+1}">Retrouver la structure au Jardin</a>`}<nav id="bottom"><a href="#${stage?type+'-'+stage:'jardin'}">← ${stage?'Retour':'Jardin'}</a><a href="#${stage+1<list.length?type+'-'+(stage+2):walk?'jardin':'promenade'}">${list[stage+1]||(walk?'Retour au Jardin':'Commencer la promenade')} →</a></nav></article></div>`
+if(walk)refresh()
+}
+window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route)
 setMode(0)
+route()
 </script></html>
