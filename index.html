@@ -8,6 +8,12 @@
 #extra{padding:12px 0 28px}.spread{display:grid;grid-template-columns: minmax(220px,1fr) minmax(0,2.6fr);gap:24px;align-items:start}.steps{display:grid;gap:5px}.steps a{border-radius:6px}.paper,dialog{background:#fffdf5;border:1px solid #ccc6ac;color:inherit;border-radius:12px;padding:clamp(15px,3vw,38px);box-shadow:0 6px 18px #523a1810}dialog{width:min(680px,94vw);max-height:90dvh}dialog::backdrop{background:#173e38aa}.stamp{float:right;width:22%;max-width:130px;margin:0 0 8px 10px}.symbol{font-size:clamp(24px,4vw,44px);color:#873d24}.fact{clear:both;border-top:1px solid #dbd6be;padding:12px 0}.note{padding:17px;background:#eef0df;border-radius:10px;margin:16px 0}.formula{text-align:center;font-size:clamp(22px,3vw,36px);padding:18px 0}.formula button{font:inherit;padding:0 12px}.lab{background:#f5efde;padding:16px;border-radius:12px;margin:16px 0}.lab nav{justify-content:center}.lab button{font-size:16px}article{min-width:0}#bottom{justify-content:space-between;align-items:center}#bottom a{font:600 15px system-ui}.balance{display:block;margin:auto;width:min(280px,100%)}select{max-width:100%}button:focus-visible,a:focus-visible{outline:3px solid #b56324;outline-offset:3px}
 @media(max-width:760px){.spread{display:block}.steps{display:flex;flex-wrap:wrap;margin-bottom:16px}.steps a,#paths a{padding:7px;font-size:13px}#paths{margin:auto}h2{font-size:28px}.lab{padding:10px}}
 </style>
+<style>
+.square{display:block;width:min(300px,100%);margin:auto}.square .sheet{fill:#dbe6cf;fill-opacity:.8;stroke:#194e43;stroke-width:2}.square text{font:600 17px system-ui;fill:#193f39;text-anchor:middle;dominant-baseline:central}.square .ghost{fill:none;stroke:#a9a88f;stroke-dasharray:3 4}.square .axis{stroke:#b56324;stroke-width:2;stroke-dasharray:7 5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}.chips span{font:600 13px system-ui;padding:5px 10px;border-radius:14px;border:1px dashed #a9a88f;color:#5f6d62}.chips .seen{background:#194e43;border-color:#194e43;color:white}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}.duo p{margin:4px 0}.trio{grid-template-columns:repeat(3,1fr)}.origin .sheet{fill:#fffdf5}.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:4px 16px;list-style:none;padding:0;margin:12px 0}.moves .stay{color:#5f6d62}@media(max-width:760px){.trio{grid-template-columns:1fr 1fr}.trio .origin{grid-column:1/-1;width:50%;margin:auto}}.lab table{border-collapse:collapse;margin:14px auto}.lab td,.lab th{border:1px solid #bcbba4;width:52px;height:44px;text-align:center;background:#fffdf5}.lab th{background:#e4e9d5}.lab td.out{background:#a3542d;color:white}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}.row span{min-width:42px;padding:8px;text-align:center;border:1px solid #bcbba4;border-radius:8px;background:#fffdf5}.row .lost{background:#a3542d;color:white}@media(max-width:760px){.row{gap:4px}.row span{min-width:30px;padding:6px}}
+</style>
 <header><svg width="42" height="44" viewBox="0 0 42 44" fill="#346858"><path d="M21 44Q23 16 6 9Q5 25 19 26L20 44M20 36Q40 32 39 14Q21 18 20 36M21 20Q9 7 23 0Q32 10 21 20"/></svg><small>À l’ombre de Galois</small><nav id="paths" aria-label="Sections"></nav></header>
 <h1>Le Jardin des structures</h1>
 <main><section><nav id="modes"></nav><div id="tools"></div><div id="map"></div></section><aside id="card" aria-live="polite"></aside></main>
@@ -41,8 +47,10 @@ const definitions=[
 "Un domaine intègre est un anneau commutatif A tel que 1 ≠ 0 et, pour tous a, b ∈ A,<br>ab = 0 ⇒ (a = 0 ou b = 0).",
 "Un corps est un anneau commutatif K tel que 1 ≠ 0 et<br>∀ a ∈ K ∖ {0}, ∃ b ∈ K, ab = 1."
 ]
+const symmetry='Une <strong>symétrie</strong> d’une figure F du plan est une isométrie f du plan, c’est-à-dire une transformation qui conserve les distances, telle que f(F) = F. Les points peuvent bouger, la figure d’ensemble reste en place. Les rotations comptent donc autant que les réflexions.'
+const restricted='Soit ⋆ une opération sur G et H une partie de G. Si H est <strong>stable</strong>, c’est-à-dire si x ⋆ y ∈ H pour tous x, y ∈ H, la <strong>loi restreinte</strong> à H est l’application H × H → H qui à (x, y) associe x ⋆ y. C’est la même opération, que l’on n’applique plus qu’aux éléments de H.'
 function complements(n){
-if(n===4||n===6)return `<details><summary>Sous-groupe et normalité</summary><p>Un <strong>sous-groupe</strong> H ≤ G est une partie de G qui forme un groupe pour la loi restreinte. En notation multiplicative, il suffit et il faut que H soit non vide et que xy⁻¹ ∈ H pour tous x, y ∈ H.</p><p>Il est <strong>normal</strong> (H ◁ G) si gHg⁻¹ = H pour tout g ∈ G. Tout sous-groupe d’un groupe abélien est normal.</p></details>`
+if(n===4||n===6)return `${n===4?'<details><summary>Symétrie</summary><p>'+symmetry+'</p><a href="#atelier-1">Manipuler le carré à l’Atelier</a></details>':''}<details><summary>Loi restreinte</summary><p>${restricted}</p><a href="#atelier-3">Voir des tables à l’Atelier</a></details><details><summary>Sous-groupe et normalité</summary><p>Un <strong>sous-groupe</strong> H ≤ G est une partie de G qui forme un groupe pour la loi restreinte. En notation multiplicative, il suffit et il faut que H soit non vide et que xy⁻¹ ∈ H pour tous x, y ∈ H.</p><p>Il est <strong>normal</strong> (H ◁ G) si gHg⁻¹ = H pour tout g ∈ G. Tout sous-groupe d’un groupe abélien est normal.</p></details>`
 if(n>=7)return `<details><summary>Sous-anneau et idéal</summary><p>Un <strong>sous-anneau</strong> B de A est un sous-groupe de (A, +) stable par multiplication et contenant 1 de A, selon notre convention.</p><p>Un <strong>idéal bilatère</strong> I est un sous-groupe de (A, +) tel que, pour tous a ∈ A et x ∈ I, ax et xa appartiennent à I.</p><p>Par exemple, 2ℤ est un idéal de ℤ. Il ne contient pas 1. Un idéal contenant 1 contiendrait chaque a = a · 1.</p></details>`
 return ''
 }
@@ -84,7 +92,7 @@ const herb=[
 ]
 function specimen(j){
 const [k,name,sym,objects,law,memory,icon]=herb[j]
-return `<svg aria-hidden="true" class="stamp" viewBox="0 0 120 120" fill="none" stroke="#427263" stroke-width="3">${icon}</svg><small>Herbier · 0${j+1} / 06</small><h2>${data[k][0]}</h2><div class="symbol">${sym}</div><p>${name}</p><div class="fact"><b>Quelques représentants</b><p>${objects}</p><b>Opérations</b><p>${law}</p></div><div class="note"><b>À retenir</b><p>${memory}</p></div><details><summary>Retrouver la définition</summary>${definitions[k]}</details>`
+return `<svg aria-hidden="true" class="stamp" viewBox="0 0 120 120" fill="none" stroke="#427263" stroke-width="3">${icon}</svg><small>Herbier · 0${j+1} / 06</small><h2>${data[k][0]}</h2><div class="symbol">${sym}</div><p>${name}</p><div class="fact"><b>Quelques représentants</b><p>${objects}</p><b>Opérations</b><p>${law}</p></div><div class="note"><b>À retenir</b><p>${memory}</p></div><details><summary>Retrouver la définition</summary>${definitions[k]}</details>${j===0?'<p><a href="#atelier-1">Manipuler ce carré à l’Atelier</a></p>':''}`
 }
 function peek(j){$('sheet').innerHTML=specimen(j);$('drawer').showModal();$('drawer').scrollTop=0}
 const peekBtn=j=>`<button onclick="peek(${j})">Herbier · ${data[herb[j][0]][0]}</button>`
@@ -129,6 +137,117 @@ const walks=[
 ['Quand une égalité devient une question','Retourne la première tuile deux fois. Puis essaie quelques valeurs entières.','Une équation pose une égalité comme condition sur une ou plusieurs inconnues. Pour f, g : E → F, résoudre f(x) = g(x), c’est déterminer S = {x ∈ E | f(x) = g(x)}. Ici, dans ℤ, ajouter −3 aux deux membres donne l’unique solution x = 2.',1],
 ['Une équation, deux univers','Pour quelles valeurs l’égalité est-elle vraie ? Est-elle vraie pour toutes les valeurs de notre univers ?','Dans ℝ, x(x − 1) = 0 impose x = 0 ou x = 1. Dans 𝔽₂, ces deux solutions épuisent le corps. On a donc aussi une identité de fonctions sur 𝔽₂. Pourtant X² et X sont deux polynômes distincts de 𝔽₂[X].',5],
 ['À l’ombre de Galois','Garde l’équation et change d’univers. Fais une halte dans ℚ(√2) pour transformer les nombres eux-mêmes.','Dans ℝ, tout sous-corps contenant √2 contient aussi tous les a + b√2 avec a et b rationnels. Ces nombres forment eux-mêmes un corps. C’est le plus petit sous-corps réel où notre équation se résout. La conjugaison y échange les racines, respecte les deux opérations et fixe tous les rationnels.',5]]
+// Matrices [a, b, c, d] dans l’ordre de CSS, avec l’axe des y vers le bas.
+const gestures={
+e:{sym:'e',name:'identité',m:[1,0,0,1]},
+r:{sym:'r',name:'quart de tour horaire',m:[0,1,-1,0],turn:90,inv:'r3'},
+r2:{sym:'r²',name:'demi-tour',m:[-1,0,0,-1],turn:180,inv:'r2'},
+r3:{sym:'r³',name:'quart de tour antihoraire',m:[0,-1,1,0],turn:-90,inv:'r'},
+s:{sym:'s',name:'réflexion d’axe vertical',m:[-1,0,0,1],axis:90,inv:'s'},
+t:{sym:'t',name:'réflexion d’axe horizontal',m:[1,0,0,-1],axis:0,inv:'t'},
+d:{sym:'d',name:'réflexion d’axe diagonal ↘',m:[0,1,1,0],axis:45,inv:'d'},
+d2:{sym:'d′',name:'réflexion d’axe diagonal ↗',m:[0,-1,-1,0],axis:-45,inv:'d2'}}
+const keys=Object.keys(gestures)
+// « g puis h » : on applique g d’abord, h ensuite.
+function then(g,h){
+const [a,b,c,d]=gestures[g].m,[p,q,u,v]=gestures[h].m
+const m=[p*a+u*b,q*a+v*b,p*c+u*d,q*c+v*d]
+return keys.find(k=>gestures[k].m.every((x,i)=>x===m[i]))
+}
+const square=id=>`<svg class="square" id="${id}" viewBox="-100 -100 200 200" role="img" aria-label="Carré dont les sommets portent les lettres A, B, C et D"><rect class="ghost" x="-60" y="-60" width="120" height="120"/><g><rect class="sheet" x="-60" y="-60" width="120" height="120"/><circle cx="60" cy="-60" r="6" fill="#a3542d"/><text x="-44" y="-43">A</text><text x="44" y="-43">B</text><text x="44" y="45">C</text><text x="-44" y="45">D</text></g><path class="axis" d="M-95 0H95" visibility="hidden"/></svg>`
+const origin=id=>`<div class="origin">${square(id)}<p>Départ</p></div>`
+const corners=[['A',-1,-1],['B',1,-1],['C',1,1],['D',-1,1]]
+const corner=(x,y)=>`en ${y<0?'haut':'bas'} à ${x<0?'gauche':'droite'}`
+function journeys(k){
+const [a,b,c,d]=gestures[k].m
+return corners.map(([l,x,y])=>{const from=corner(x,y),to=corner(a*x+c*y,b*x+d*y);return from===to?`<li class="stay"><strong>${l}</strong> est à sa place, ${from}.</li>`:`<li><strong>${l}</strong> était ${from}, il est maintenant ${to}.</li>`}).join('')
+}
+function place(id,state){
+const g=$(id).querySelector('g')
+g.getAnimations().forEach(a=>a.cancel())
+g.style.transform=`matrix(${gestures[state].m},0,0)`
+$(id).querySelector('.axis').setAttribute('visibility','hidden')
+}
+async function move(id,state,k){
+const next=then(state,k),{turn,axis}=gestures[k],base=`matrix(${gestures[state].m},0,0)`
+place(id,next)
+if(turn===undefined){
+const line=$(id).querySelector('.axis')
+line.setAttribute('transform',`rotate(${axis})`);line.setAttribute('visibility','visible')
+}
+const frame=t=>turn===undefined?`rotate(${axis}deg) scaleY(${1-2*t}) rotate(${-axis}deg) ${base}`:`rotate(${turn*t}deg) ${base}`
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+await $(id).querySelector('g').animate([{transform:frame(0)},{transform:frame(1)}],{duration:still?0:800,easing:'ease-in-out'}).finished.catch(()=>{})
+return next
+}
+let state='e',trail=[],seen=['e'],first='r',second='s',run=0,part=0,terms=[],lost=false
+function act(k){
+const back=k==='undo'
+if(back){if(!trail.length)return;k=gestures[trail.pop()].inv}else trail.push(k)
+const from=state
+state=then(state,k)
+if(!seen.includes(state))seen.push(state)
+move('one',from,k);tell()
+}
+function restart(){state='e';trail=[];seen=['e'];place('one','e');tell()}
+function tell(){
+$('undo').disabled=!trail.length
+$('told').innerHTML=`<p>${trail.length?'Tes gestes, dans l’ordre : '+trail.map(k=>gestures[k].sym).join(' puis ')+'.':'Le carré est à sa place de départ.'}<br>Effet total : <strong>${gestures[state].name}</strong> (${gestures[state].sym}).</p><ul class="moves">${journeys(state)}</ul>`
+$('seen').innerHTML=keys.map(k=>`<span class="${seen.includes(k)?'seen':''}">${gestures[k].sym} · ${gestures[k].name}</span>`).join('')
+$('count').textContent=seen.length===8?'Les huit symétries sont là. Les deux gestes r et s suffisent à les engendrer toutes.':`${seen.length} sur 8 rencontrée${seen.length>1?'s':''}.`
+}
+function setPair(which,k){if(which)second=k;else first=k;resetPair()}
+function resetPair(){
+run++
+place('left','e');place('right','e')
+const [g,h]=[gestures[first].sym,gestures[second].sym]
+$('leftName').textContent=g+' puis '+h;$('rightName').textContent=h+' puis '+g
+$('verdict').textContent='Où iront les lettres ? Fais ta prédiction, puis lance les gestes.'
+}
+async function playPair(){
+resetPair()
+const now=run,pair=[first,second]
+const mid=await Promise.all([move('left','e',pair[0]),move('right','e',pair[1])])
+if(now!==run||!$('left'))return
+const end=await Promise.all([move('left',mid[0],pair[1]),move('right',mid[1],pair[0])])
+if(now!==run||!$('left'))return
+$('verdict').innerHTML=end[0]===end[1]?`Même arrivée : ${gestures[end[0]].name}. Ces deux gestes <strong>commutent</strong>.`:`${$('leftName').textContent} : ${gestures[end[0]].name}. ${$('rightName').textContent} : ${gestures[end[1]].name}. <strong>L’ordre compte.</strong>`
+}
+const parts=[
+[['e','r','r2','r3'],'Tout reste dans la partie. Elle est stable, contient e et l’inverse de chaque élément. C’est un sous-groupe, celui des rotations.'],
+[['e','s'],'Réfléchir deux fois ramène au départ. Cette partie de deux éléments est un sous-groupe.'],
+[['e','r','s'],'Les cases rouges sortent de la partie. Elle n’est pas stable, donc il n’y a pas de loi restreinte à étudier, et encore moins de sous-groupe.']]
+function choosePart(j){part=j;drawPart();$('parts').querySelectorAll('button')[j].focus({preventScroll:true})}
+function drawPart(){
+const [H,text]=parts[part],sym=k=>gestures[k].sym
+$('parts').innerHTML=choices(parts.map(([h])=>'{'+h.map(sym).join(', ')+'}'),part,'choosePart')
+$('table').innerHTML=`<table><caption>Ligne d’abord, colonne ensuite</caption><tr><th scope="col">puis</th>${H.map(k=>`<th scope="col">${sym(k)}</th>`).join('')}</tr>${H.map(g=>`<tr><th scope="row">${sym(g)}</th>${H.map(h=>{const k=then(g,h);return `<td class="${H.includes(k)?'':'out'}">${sym(k)}</td>`}).join('')}</tr>`).join('')}</table><p>${text}</p>`
+}
+const pi=[3,1,4,1,5,9]
+let order=-1
+function chooseOrder(j){order=j;drawOrder();$('orders').querySelectorAll('button')[j].focus({preventScroll:true})}
+function drawOrder(){
+const row=(label,list,mark)=>`<p>${label}</p><div class="row">${list.map((v,i)=>`<span class="${mark&&i===0?'lost':''}">${v}</span>`).join('')}<span>…</span></div>`
+$('orders').innerHTML=choices(['Insérer puis retirer','Retirer puis insérer'],order,'chooseOrder')
+$('rows').innerHTML=row('Au départ',pi)+(order===0?row('On insère 0 en tête',[0,...pi])+row('On retire le premier terme',pi)+'<p>On retrouve la suite de départ, quelle qu’elle soit.</p>':order===1?row('On retire le premier terme',pi.slice(1))+row('On insère 0 en tête',[0,...pi.slice(1)],true)+'<p>Le 3 est perdu. Rien, dans la suite 1, 4, 1, 5, 9…, ne permet de le retrouver.</p>':'')
+}
+const benches=[
+['Le carré','Les gestes du carré','Imagine un carré dessiné sur un calque. L’axe de réflexion reste fixe pendant que le calque bouge. Peux-tu rencontrer les huit symétries ?',
+()=>`<div class="duo">${origin('home')}<div>${square('one')}<p>Maintenant</p></div></div><nav><button onclick="act('r')">↻ Quart de tour (r)</button><button onclick="act('r3')">↺ Quart de tour (r³)</button><button onclick="act('s')">⇋ Réfléchir (s)</button></nav><nav><button id="undo" onclick="act('undo')">Défaire le dernier geste</button><button onclick="restart()">Recommencer</button></nav><div id="told" aria-live="polite"></div><div class="chips" id="seen"></div><p id="count"></p>`,
+()=>{restart()},
+()=>`<div class="definition"><b>Symétrie</b>${symmetry}</div><details><summary>Pourquoi huit ?</summary><p>Une symétrie envoie le sommet A sur l’un des quatre sommets. Son voisin B doit rester voisin de A, ce qui laisse deux places. C et D n’ont alors plus le choix. Cela fait au plus 4 × 2 = 8 symétries, et les quatre rotations et quatre réflexions les réalisent toutes.</p></details>`],
+['L’ordre des gestes','Un geste, puis l’autre','Choisis deux gestes. On les fait dans un ordre, puis dans l’autre, à partir du même carré de départ.',
+()=>{const pick=(w,v)=>`<label>${w?'Second':'Premier'} geste <select onchange="setPair(${w},this.value)">${keys.slice(1).map(k=>`<option value="${k}" ${k===v?'selected':''}>${gestures[k].sym} · ${gestures[k].name}</option>`).join('')}</select></label>`;return pick(0,first)+pick(1,second)+`<div class="duo trio">${origin('home')}<div>${square('left')}<p id="leftName"></p></div><div>${square('right')}<p id="rightName"></p></div></div><nav><button onclick="playPair()">Lancer les gestes</button></nav><p id="verdict" aria-live="polite"></p>`},
+()=>{resetPair()},
+()=>`<details><summary>À ruminer</summary><p>Peux-tu trouver une rotation et une réflexion qui commutent ? Le demi-tour r² commute avec les huit symétries. Les quarts de tour, eux, ne commutent avec aucune réflexion.</p><p>Un seul couple qui ne commute pas suffit pour que le groupe D₄ ne soit pas abélien.</p></details>`],
+['La loi restreinte','Rester entre soi','Prenons quelques symétries du carré et composons-les entre elles. Le résultat reste-t-il dans la partie choisie ?',
+()=>`<div id="parts"></div><div id="table" aria-live="polite"></div><p><small>Repères</small><br>d et d′ sont les réflexions d’axes diagonaux ↘ et ↗.</p>`,
+()=>{drawPart()},
+()=>`<div class="definition"><b>Loi restreinte</b>${restricted}</div><details><summary>Une partie stable est-elle toujours un sous-groupe ?</summary><p>Non. ℕ est stable dans (ℤ, +), donc l’addition s’y restreint. Mais l’opposé de 3 manque. ℕ avec la loi restreinte est un monoïde commutatif, sans être un sous-groupe de ℤ.</p></details>`],
+['Un seul côté ?','Défaire d’un seul côté','Peut-on avoir a ⋆ b = e sans que b ⋆ a = e ? Quittons le carré pour les suites infinies de nombres, avec deux gestes. Insérer un 0 en tête, ou retirer le premier terme.',
+()=>`<div id="orders"></div><div id="rows" aria-live="polite"></div>`,
+()=>{order=-1;drawOrder()},
+()=>`<div class="note"><b>Réponse</b><p>Oui dans certains monoïdes, jamais dans un groupe.</p></div><details><summary>Dans un monoïde</summary><p>Les applications de l’ensemble des suites dans lui-même forment un monoïde pour la composition. Notons b « insérer 0 », a « retirer le premier terme » et a ∘ b « b d’abord, a ensuite ». Alors a ∘ b = e, mais b ∘ a ≠ e.</p></details><details><summary>Dans un groupe</summary><p>Supposons a ⋆ b = e. L’élément a possède un inverse a⁻¹. En composant à gauche par a⁻¹, on obtient b = a⁻¹. Donc b ⋆ a = e.</p></details><details><summary>Et si b a aussi un inverse c de l’autre côté ?</summary><p>Si a ⋆ b = e et b ⋆ c = e, alors a = a ⋆ (b ⋆ c) = (a ⋆ b) ⋆ c = c. L’associativité suffit, même dans un monoïde. Dans notre exemple, « insérer 0 » n’a donc aucun inverse du second côté.</p></details>`]]
 let stage=0
 function refresh(){
 const el=document.activeElement
@@ -137,19 +256,22 @@ $('lab').innerHTML=experiment(stage)
 if(stage===2&&idx===1&&tile===2)$('lab').querySelectorAll('button')[2]?.focus({preventScroll:true});else if(idx>=0)$('lab').querySelectorAll('button')[idx]?.focus({preventScroll:true})
 }
 function route(){
-let [,type,num]=location.hash.match(/^#(herbier|promenade|jardin)(?:-(\d+))?$/)||[]
-const walk=type==='promenade', garden=!walk&&type!=='herbier',list=walk?stops:herb.map(h=>data[h[0]][0])
+run++
+if($('drawer').open)$('drawer').close()
+let [,type,num]=location.hash.match(/^#(herbier|atelier|promenade|jardin)(?:-(\d+))?$/)||[]
+const walk=type==='promenade',bench=type==='atelier',garden=!walk&&!bench&&type!=='herbier',list=walk?stops:bench?benches.map(b=>b[0]):herb.map(h=>data[h[0]][0])
 stage=Math.max(0,Math.min(list.length-1,Number(num||1)-1))
 document.querySelector('main').hidden=document.querySelector('footer').hidden=!garden
 $('extra').hidden=garden
-document.querySelector('h1').textContent=garden?'Le Jardin des structures':walk?'Les mille visages du signe égal':'L’Herbier'
+document.querySelector('h1').textContent=garden?'Le Jardin des structures':walk?'Les mille visages du signe égal':bench?'L’Atelier des gestes':'L’Herbier'
 document.title=document.querySelector('h1').textContent+' · À l’ombre de Galois'
-$('paths').innerHTML=['Jardin','Herbier','Promenade'].map((p,i)=>`<a href="#${p.toLowerCase()}" ${i===(garden?0:walk?2:1)?'aria-current="page"':''}>${p}</a>`).join('')
+$('paths').innerHTML=['Jardin','Herbier','Atelier','Promenade'].map((p,i)=>`<a href="#${p.toLowerCase()}" ${i===(garden?0:walk?3:bench?2:1)?'aria-current="page"':''}>${p}</a>`).join('')
 if(garden){if(num&&data[num-1]){setMode(0);draw(num-1)}}
 else{
 let [title,intro,note,ref]=walks[stage]||[]
-$('extra').innerHTML=`<div class="spread"><div><small>${walk?'Cinq haltes':'Index des fiches'}</small><nav class="steps">${list.map((v,i)=>`<a href="#${type}-${i+1}" ${i===stage?'aria-current="step"':''}>0${i+1}　${v}</a>`).join('')}</nav></div><article class="paper">${walk?`<small>Promenade · 0${stage+1} / 05</small><h2>${title}</h2><p>${intro}</p><div class="lab" id="lab" aria-live="polite"></div><details><summary>${['À ruminer','Pourquoi cette chaîne ?','Qu’est-ce qu’une équation ?','Une identité ?','Pourquoi ce corps ?'][stage]}</summary><p>${note}</p></details>${peekBtn(ref)}`:specimen(stage)+`<a href="#jardin-${herb[stage][0]+1}">Retrouver la structure au Jardin</a>`}<nav id="bottom"><a href="#${stage?type+'-'+stage:'jardin'}">← ${stage?'Retour':'Jardin'}</a><a href="#${stage+1<list.length?type+'-'+(stage+2):walk?'jardin':'promenade'}">${list[stage+1]||(walk?'Retour au Jardin':'Commencer la promenade')} →</a></nav></article></div>`
+$('extra').innerHTML=`<div class="spread"><div><small>${walk?'Cinq haltes':bench?'Quatre établis':'Index des fiches'}</small><nav class="steps">${list.map((v,i)=>`<a href="#${type}-${i+1}" ${i===stage?'aria-current="step"':''}>0${i+1}　${v}</a>`).join('')}</nav></div><article class="paper">${walk?`<small>Promenade · 0${stage+1} / 05</small><h2>${title}</h2><p>${intro}</p><div class="lab" id="lab" aria-live="polite"></div><details><summary>${['À ruminer','Pourquoi cette chaîne ?','Qu’est-ce qu’une équation ?','Une identité ?','Pourquoi ce corps ?'][stage]}</summary><p>${note}</p></details>${peekBtn(ref)}`:bench?`<small>Atelier · 0${stage+1} / 04</small><h2>${benches[stage][1]}</h2><p>${benches[stage][2]}</p><div class="lab">${benches[stage][3]()}</div>${benches[stage][5]()}`:specimen(stage)+`<a href="#jardin-${herb[stage][0]+1}">Retrouver la structure au Jardin</a>`}<nav id="bottom"><a href="#${stage?type+'-'+stage:'jardin'}">← ${stage?'Retour':'Jardin'}</a><a href="#${stage+1<list.length?type+'-'+(stage+2):walk?'jardin':bench?'promenade':'atelier'}">${list[stage+1]||(walk?'Retour au Jardin':bench?'Commencer la promenade':'Passer à l’Atelier')} →</a></nav></article></div>`
 if(walk)refresh()
+if(bench)benches[stage][4]()
 }
 window.scrollTo(0,0)
 }
